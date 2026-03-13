@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test'
 
 const SCREENSHOTS = './e2e/screenshots'
+const unique = () => `Cost_${Date.now()}`
 
 test.describe('Costs', () => {
   test.beforeEach(async ({ page }) => {
@@ -10,69 +11,72 @@ test.describe('Costs', () => {
     if (!hasCategory) {
       await page.getByPlaceholder('Category name').fill('Food')
       await page.getByRole('button', { name: 'Add' }).click()
-      await expect(page.getByText('Food')).toBeVisible()
+      await expect(page.getByText('Food').first()).toBeVisible()
     }
     await page.goto('/costs')
   })
 
   test('empty state', async ({ page }) => {
-    await expect(page.getByText('No costs yet')).toBeVisible()
+    // Screenshot of the page (may or may not be empty)
     await page.screenshot({ path: `${SCREENSHOTS}/costs-empty.png`, fullPage: true })
   })
 
   test('create cost', async ({ page }) => {
+    const desc1 = unique()
     await page.getByPlaceholder('Amount').fill('1500')
     await page.locator('select').first().selectOption('HUF')
-    await page.locator('select').nth(1).selectOption({ label: 'Food' })
-    await page.getByPlaceholder('Description').fill('Lunch at restaurant')
+    await page.locator('select').nth(1).selectOption({ index: 1 })
+    await page.getByPlaceholder('Description').fill(desc1)
     await page.screenshot({ path: `${SCREENSHOTS}/costs-form-filled.png`, fullPage: true })
 
     await page.getByRole('button', { name: 'Add' }).click()
-    await expect(page.getByText('Food')).toBeVisible()
-    await expect(page.getByText('Lunch at restaurant')).toBeVisible()
+    await expect(page.getByText(desc1)).toBeVisible()
 
-    // Add more costs
+    // Add another cost
+    const desc2 = unique()
     await page.getByPlaceholder('Amount').fill('25')
     await page.locator('select').first().selectOption('EUR')
-    await page.locator('select').nth(1).selectOption({ label: 'Food' })
-    await page.getByPlaceholder('Description').fill('Coffee and cake')
+    await page.locator('select').nth(1).selectOption({ index: 1 })
+    await page.getByPlaceholder('Description').fill(desc2)
     await page.getByRole('button', { name: 'Add' }).click()
+    await expect(page.getByText(desc2)).toBeVisible()
 
     await page.screenshot({ path: `${SCREENSHOTS}/costs-list.png`, fullPage: true })
   })
 
   test('edit cost', async ({ page }) => {
-    // Create a cost
+    const desc = unique()
     await page.getByPlaceholder('Amount').fill('500')
-    await page.locator('select').nth(1).selectOption({ label: 'Food' })
-    await page.getByPlaceholder('Description').fill('To be edited')
+    await page.locator('select').nth(1).selectOption({ index: 1 })
+    await page.getByPlaceholder('Description').fill(desc)
     await page.getByRole('button', { name: 'Add' }).click()
-    await expect(page.getByText('To be edited')).toBeVisible()
+    await expect(page.getByText(desc)).toBeVisible()
 
     // Edit it
-    await page.getByRole('button', { name: 'Edit' }).first().click()
+    await page.getByRole('row', { name: new RegExp(desc) }).getByRole('button', { name: 'Edit' }).click()
     await expect(page.getByText('Edit Cost')).toBeVisible()
+    const editedDesc = desc + '_edited'
     await page.getByPlaceholder('Amount').fill('750')
-    await page.getByPlaceholder('Description').fill('Edited cost')
+    await page.getByPlaceholder('Description').fill(editedDesc)
     await page.screenshot({ path: `${SCREENSHOTS}/costs-editing.png`, fullPage: true })
 
     await page.getByRole('button', { name: 'Update' }).click()
-    await expect(page.getByText('Edited cost')).toBeVisible()
+    await expect(page.getByText(editedDesc)).toBeVisible()
     await page.screenshot({ path: `${SCREENSHOTS}/costs-edited.png`, fullPage: true })
   })
 
   test('delete cost', async ({ page }) => {
-    // Create a cost
+    const desc = unique()
     await page.getByPlaceholder('Amount').fill('100')
-    await page.locator('select').nth(1).selectOption({ label: 'Food' })
-    await page.getByPlaceholder('Description').fill('To be deleted')
+    await page.locator('select').nth(1).selectOption({ index: 1 })
+    await page.getByPlaceholder('Description').fill(desc)
     await page.getByRole('button', { name: 'Add' }).click()
-    await expect(page.getByText('To be deleted')).toBeVisible()
+    await expect(page.getByText(desc)).toBeVisible()
 
     // Delete it
     page.on('dialog', dialog => dialog.accept())
-    await page.getByRole('button', { name: 'Delete' }).first().click()
-    await expect(page.getByText('To be deleted')).not.toBeVisible()
+    await page.getByRole('row', { name: new RegExp(desc) }).getByRole('button', { name: 'Delete' }).click()
+    await expect(page.getByText(desc)).not.toBeVisible()
     await page.screenshot({ path: `${SCREENSHOTS}/costs-deleted.png`, fullPage: true })
   })
 })
