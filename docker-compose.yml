@@ -1,0 +1,29 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: testuser
+      DB_USER: testuser
+      DB_PASSWORD: testpass
+      DEBUG: "True"
+      ALLOWED_HOSTS: "localhost,127.0.0.1"
+    depends_on:
+      - db
+
+volumes:
+  pgdata:
