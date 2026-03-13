@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+backend/venv/
+
+# Node
+node_modules/
+frontend/node_modules/
+
+# Environment
+.env
+.env.*
+
+# Django
+backend/staticfiles/
+backend/static/
+*.sqlite3
+backend/media/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Screenshots
+frontend/e2e/screenshots/
+
+# Build
+frontend/dist/
