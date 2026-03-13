@@ -1,11 +1,12 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.utils import timezone
 from decimal import Decimal
 
 
 class CostCategory(models.Model):
     type = models.CharField(max_length=100)
-    valid_from = models.DateField(auto_now_add=True)
+    valid_from = models.DateField(default=timezone.now, blank=True)
     valid_to = models.DateField(null=True, blank=True)
 
     class Meta:
@@ -38,7 +39,7 @@ class Cost(models.Model):
         on_delete=models.RESTRICT,
         related_name='costs',
     )
-    cost_date = models.DateField(auto_now_add=True)
+    cost_date = models.DateField(default=timezone.now, blank=True)
     description = models.TextField(default='', blank=True)
 
     class Meta:

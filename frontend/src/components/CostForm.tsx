@@ -65,7 +65,8 @@ export default function CostForm({ editing, onSaved, onCancel }: Props) {
     }
   }
 
-  const activeCategories = categories.filter(c => !c.valid_to)
+  const today = new Date().toISOString().slice(0, 10)
+  const activeCategories = categories.filter(c => !c.valid_to || c.valid_to >= today)
 
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-xl shadow-sm border border-gray-200 p-5 mb-6">
