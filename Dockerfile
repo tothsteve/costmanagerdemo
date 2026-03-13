@@ -22,5 +22,6 @@ COPY --from=frontend /app/backend/static ./static
 
 RUN python manage.py collectstatic --noinput
 
-EXPOSE 8000
-CMD ["gunicorn", "costmanager.wsgi:application", "--bind", "0.0.0.0:8000"]
+ENV PORT=8000
+EXPOSE ${PORT}
+CMD sh -c "gunicorn costmanager.wsgi:application --bind 0.0.0.0:${PORT}"
